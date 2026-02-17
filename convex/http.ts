@@ -127,8 +127,13 @@ http.route({
         providerOrgAvatarUrl: undefined,
       });
 
-      const slug = result.orgSlug ?? "dashboard";
-      return Response.redirect(`${redirectBase}/dashboard/${slug}/integrations?connected=1`, 302);
+      if (result.orgSlug) {
+        return Response.redirect(
+          `${redirectBase}/dashboard/${result.orgSlug}/integrations?connected=1`,
+          302
+        );
+      }
+      return Response.redirect(`${redirectBase}/dashboard?github_connected=1`, 302);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Connection failed.";
       return Response.redirect(

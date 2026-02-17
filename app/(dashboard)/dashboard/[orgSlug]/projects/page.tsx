@@ -187,10 +187,15 @@ export default function ProjectsPage() {
       {projects === undefined ? (
         <div className="text-muted-foreground text-sm">Loading projects…</div>
       ) : projects.length === 0 ? (
-        <div className="border-border bg-muted/20 rounded-lg border p-6 text-center">
-          <p className="text-muted-foreground">
-            No projects yet. Connect an integration, then add a project above.
+        <div className="border-border bg-muted/20 rounded-lg border p-6">
+          <p className="text-muted-foreground text-center">
+            No projects yet. Connect an integration on the Integrations page, then click <strong>New project</strong> above.
           </p>
+          {activeIntegrations.length > 0 && (
+            <p className="text-muted-foreground mt-3 text-center text-sm">
+              You have {activeIntegrations.length} integration(s). Add a project: choose the integration, set <strong>Name</strong> and <strong>Slug</strong>, and set <strong>External ID</strong> to the repo&apos;s full name (e.g. <code className="bg-muted rounded px-1">owner/repo</code>). That links the repo for Analytics.
+            </p>
+          )}
         </div>
       ) : (
         <div className="border-border overflow-hidden rounded-lg border">

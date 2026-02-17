@@ -93,6 +93,9 @@ After saving, GitHub will send events to Convex. The pipeline ingests them, reso
 
 **Troubleshooting**
 
+- **You weren’t redirected back to the app after installing the GitHub App**  
+  The callback redirect uses **`NEXT_PUBLIC_APP_URL`** from the Convex deployment. It must match the URL you use to open the app (e.g. `https://your-app.vercel.app` in production, not `http://localhost:3000`). Set it in Convex → your deployment → Settings → Environment Variables. If it was wrong, fix it and try connecting again; you should then land on the Integrations page (or the dashboard with a “GitHub connected” message).
+
 - **“Connect GitHub” goes to the wrong URL or fails**  
   Check `GITHUB_APP_SLUG` in Convex and that the GitHub App’s Callback URL is exactly `https://<your-convex-deployment>.convex.site/github/callback`.
 

@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useOrgSlug } from "@/hooks/use-org-slug";
+import { useSearchParams } from "next/navigation";
 
 export default function IntegrationsPage() {
   const orgSlug = useOrgSlug();
+  const searchParams = useSearchParams();
+  const [showConnectedBanner, setShowConnectedBanner] = useState(false);
   const org = useQuery(
     api.organizations.getBySlug,
     orgSlug ? { slug: orgSlug } : "skip"
@@ -21,6 +25,13 @@ export default function IntegrationsPage() {
 
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (searchParams?.get("connected") === "1") {
+      setShowConnectedBanner(true);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [searchParams]);
 
   async function handleConnectGitHub() {
     if (!org?._id) return;
@@ -69,6 +80,17 @@ export default function IntegrationsPage() {
         <p className="text-destructive text-sm" role="alert">
           {error}
         </p>
+      )}
+
+      {showConnectedBanner && (
+        <div className="bg-green-500/10 border-green-500/30 flex flex-col gap-2 rounded-lg border p-4 text-sm">
+          <p className="font-medium text-green-800 dark:text-green-300">
+            GitHub connected successfully.
+          </p>
+          <p className="text-muted-foreground">
+            Next: go to <Link href={`/dashboard/${orgSlug}/projects`} className="text-primary hover:underline font-medium">Projects</Link> and click &quot;New project&quot;. Pick this integration and set <strong>External ID</strong> to your repo (e.g. <code className="bg-muted rounded px-1">owner/repo</code>). That links the repo so Analytics can show data.
+          </p>
+        </div>
       )}
 
       {integrations === undefined ? (

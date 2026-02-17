@@ -2,25 +2,37 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
 export function DashboardRedirectClient() {
   const orgs = useQuery(api.organizations.listMyOrgs);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const syncFromClerk = useAction(api.syncFromClerk.syncMyOrganizationsFromClerk);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 
-  // Only auto-redirect when there is exactly one org
+  const githubConnected = searchParams?.get("github_connected") === "1";
+  const githubError = searchParams?.get("github_error");
+
+  // After GitHub install: if single org, send to that org's integrations page
   useEffect(() => {
-    if (orgs === undefined || orgs.length !== 1) return;
+    if (githubConnected && orgs?.length === 1 && orgs[0]?.slug) {
+      router.replace(`/dashboard/${orgs[0].slug}/integrations?connected=1`);
+      return;
+    }
+  }, [githubConnected, orgs, router]);
+
+  // Only auto-redirect when there is exactly one org (and not handling github_connected)
+  useEffect(() => {
+    if (orgs === undefined || orgs.length !== 1 || githubConnected) return;
     const first = orgs[0];
     if (first?.slug) {
       router.replace(`/dashboard/${first.slug}`);
     }
-  }, [orgs, router]);
+  }, [orgs, router, githubConnected]);
 
   if (orgs === undefined) {
     return (
@@ -84,6 +96,16 @@ export function DashboardRedirectClient() {
   return (
     <div className="grid min-h-screen place-items-center">
       <div className="text-center space-y-4 w-full max-w-md px-4">
+        {githubError && (
+          <p className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-sm">
+            GitHub: {decodeURIComponent(githubError)}
+          </p>
+        )}
+        {githubConnected && !githubError && (
+          <p className="bg-green-500/10 text-green-700 dark:text-green-400 rounded-md px-3 py-2 text-sm">
+            GitHub connected. Pick an organization, then go to Integrations (or Projects to add repos).
+          </p>
+        )}
         <h1 className="text-xl font-semibold">Choose organization</h1>
         <p className="text-muted-foreground text-sm">
           Select an organization to continue.
