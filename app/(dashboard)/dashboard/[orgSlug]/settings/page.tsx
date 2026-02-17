@@ -15,16 +15,28 @@ export default function SettingsPage() {
         the UI.
       </p>
       {orgSlug && (
-        <p className="text-sm">
-          <Link
-            href={orgProfileHref}
-            className="text-primary hover:underline font-medium"
-          >
-            Manage organization
-          </Link>
-          {" "}
-          (edit name, slug, members, or delete) in the organization profile.
-        </p>
+        <div className="space-y-2 text-sm">
+          <p>
+            <Link
+              href={orgProfileHref}
+              className="text-primary hover:underline font-medium"
+            >
+              Manage organization
+            </Link>
+            {" "}
+            (edit name, slug, members, or delete) in the organization profile.
+          </p>
+          <p>
+            <Link
+              href="/dashboard/setup"
+              className="text-primary hover:underline font-medium"
+            >
+              Integration setup
+            </Link>
+            {" "}
+            — get Convex, Clerk, and GitHub URLs and env vars in one place.
+          </p>
+        </div>
       )}
     </div>
   );

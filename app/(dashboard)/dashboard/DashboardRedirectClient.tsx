@@ -65,6 +65,12 @@ export function DashboardRedirectClient() {
             >
               Create organization
             </Link>
+            <Link
+              href="/dashboard/setup"
+              className="border-border bg-background hover:bg-muted inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium"
+            >
+              Integration setup (URLs & keys)
+            </Link>
           </div>
           {syncError && (
             <p className="text-red-600 text-sm">{syncError}</p>
@@ -108,12 +114,20 @@ export function DashboardRedirectClient() {
               )
           )}
         </ul>
-        <Link
-          href="/dashboard/create-organization"
-          className="text-muted-foreground hover:text-foreground text-sm"
-        >
-          Create another organization
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+          <Link
+            href="/dashboard/create-organization"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            Create another organization
+          </Link>
+          <Link
+            href="/dashboard/setup"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            Integration setup
+          </Link>
+        </div>
       </div>
     </div>
   );

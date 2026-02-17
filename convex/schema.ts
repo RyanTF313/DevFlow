@@ -91,7 +91,8 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_state_id", ["id"])
-    .index("by_expires", ["expiresAt"]),
+    .index("by_expires", ["expiresAt"])
+    .index("by_org", ["orgId"]),
 
   // ---------- Integrations (OAuth / provider connections per org) ----------
   integrations: defineTable({

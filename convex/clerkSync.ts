@@ -82,6 +82,11 @@ export const syncOrganization = internalMutation({
   },
 });
 
+/**
+ * Delete an organization and all dependent data (Clerk webhook organization.deleted).
+ * Cascade order: project metrics/deployments → repoEvents → auditLogs → projects →
+ * integrations → pendingGitHubInstalls → invitations → memberships → org.
+ */
 export const deleteOrganization = internalMutation({
   args: { clerkOrgId: v.string() },
   handler: async (ctx, { clerkOrgId }) => {
@@ -90,17 +95,73 @@ export const deleteOrganization = internalMutation({
       .withIndex("by_clerk_org_id", (q) => q.eq("clerkOrgId", clerkOrgId))
       .unique();
     if (!org) return;
-    const memberships = await ctx.db
-      .query("memberships")
-      .withIndex("by_org", (q) => q.eq("orgId", org._id))
+
+    const orgId = org._id;
+
+    // Projects for this org (needed to delete project-scoped data)
+    const projects = await ctx.db
+      .query("projects")
+      .withIndex("by_org", (q) => q.eq("orgId", orgId))
       .collect();
-    for (const m of memberships) await ctx.db.delete(m._id);
+
+    for (const project of projects) {
+      const projectId = project._id;
+      const metrics = await ctx.db
+        .query("projectDailyMetrics")
+        .withIndex("by_project_date", (q) => q.eq("projectId", projectId))
+        .collect();
+      for (const m of metrics) await ctx.db.delete(m._id);
+      const deployments = await ctx.db
+        .query("deployments")
+        .withIndex("by_project_deployed", (q) => q.eq("projectId", projectId))
+        .collect();
+      for (const d of deployments) await ctx.db.delete(d._id);
+      const devMetrics = await ctx.db
+        .query("developerDailyMetrics")
+        .withIndex("by_project_date", (q) => q.eq("projectId", projectId))
+        .collect();
+      for (const dm of devMetrics) await ctx.db.delete(dm._id);
+    }
+
+    const repoEvents = await ctx.db
+      .query("repoEvents")
+      .withIndex("by_org_created", (q) => q.eq("orgId", orgId))
+      .collect();
+    for (const e of repoEvents) await ctx.db.delete(e._id);
+
+    const auditLogs = await ctx.db
+      .query("auditLogs")
+      .withIndex("by_org", (q) => q.eq("orgId", orgId))
+      .collect();
+    for (const a of auditLogs) await ctx.db.delete(a._id);
+
+    for (const project of projects) await ctx.db.delete(project._id);
+
+    const integrations = await ctx.db
+      .query("integrations")
+      .withIndex("by_org", (q) => q.eq("orgId", orgId))
+      .collect();
+    for (const i of integrations) await ctx.db.delete(i._id);
+
+    const pending = await ctx.db
+      .query("pendingGitHubInstalls")
+      .withIndex("by_org", (q) => q.eq("orgId", orgId))
+      .collect();
+    for (const p of pending) await ctx.db.delete(p._id);
+
     const invitations = await ctx.db
       .query("invitations")
-      .withIndex("by_org", (q) => q.eq("orgId", org._id))
+      .withIndex("by_org", (q) => q.eq("orgId", orgId))
       .collect();
     for (const inv of invitations) await ctx.db.delete(inv._id);
-    await ctx.db.delete(org._id);
+
+    const memberships = await ctx.db
+      .query("memberships")
+      .withIndex("by_org", (q) => q.eq("orgId", orgId))
+      .collect();
+    for (const m of memberships) await ctx.db.delete(m._id);
+
+    await ctx.db.delete(orgId);
   },
 });
 

@@ -152,7 +152,6 @@ These steps get DevFlow running on Vercel with a **production** Convex deploymen
 1. In [Convex Dashboard](https://dashboard.convex.dev), open your **project** (the same one you use for dev).
 2. Go to **Settings** (project or deployment level) and find **Deployments** (or create a new deployment). Create a deployment named **Production** (or “prod”). Convex will give it a new URL (e.g. `https://your-prod-name.convex.cloud`).
 3. Copy the **production deployment URL**; you’ll use it in Vercel and in Convex prod env vars.
-
 ---
 
 ## Step 3 — Deploy Convex to production
@@ -191,11 +190,15 @@ You’ll use:
    | `CLERK_JWT_ISSUER_DOMAIN` | Production Clerk JWT **Issuer** URL (from Step 4) |
    | `NEXT_PUBLIC_APP_URL` | Your production app URL (e.g. `https://your-app.vercel.app` or `https://app.yourdomain.com`) |
 
-   If you use GitHub webhooks in production, add:
+   If you use **GitHub** webhooks in production, add (as **Secrets**):
    - `GITHUB_WEBHOOK_SECRET` (same value as in your GitHub App / repo webhook for the **production** endpoint).
-   - `GITHUB_APP_SLUG` (optional, if you use it in install URLs).
+   - `GITHUB_APP_SLUG` (optional, if you use it in install URLs in `convex/integrations.ts`).
 
-Use **Secrets** for `GITHUB_WEBHOOK_SECRET`; use **Environment Variables** for non-secret values.
+   If you use the **Clerk organization sync webhook** (org/member changes in Clerk → Convex), add:
+   - `CLERK_WEBHOOK_SECRET` (Clerk Dashboard → Webhooks → your endpoint → Signing secret).
+   - `CLERK_SECRET_KEY` (optional; required for the “Sync from Clerk” button in the app). Use **Secrets** for both.
+
+Use **Secrets** for any webhook or API keys; use **Environment Variables** for non-secret values (e.g. `CLERK_JWT_ISSUER_DOMAIN`, `NEXT_PUBLIC_APP_URL`). See `docs/CLERK_ORGANIZATIONS.md` for Clerk webhook setup.
 
 ---
 
@@ -276,6 +279,20 @@ See `docs/GITHUB_INTEGRATION.md` and `docs/GITHUB_WEBHOOK_PIPELINE.md` for detai
 
 ---
 
+## Step 11 — (Optional) Clerk webhook for production
+
+If you use the Clerk → Convex webhook so that organization and membership changes in Clerk stay in sync with Convex:
+
+1. In Convex Dashboard → **production** deployment → **Settings** → **HTTP**, copy the base URL (e.g. `https://your-prod-name.convex.site`).
+2. In [Clerk Dashboard](https://dashboard.clerk.com) → your **production** application → **Webhooks** → **Add endpoint**:
+   - **Endpoint URL:** `https://your-prod-name.convex.site/webhooks/clerk`
+   - **Subscribe to:** `organization.created`, `organization.updated`, `organization.deleted`, `user.created`, `user.updated`, `organizationMembership.created`, `organizationMembership.updated`, `organizationMembership.deleted`
+   - Save, then copy the **Signing secret** and set it in Convex production as **Secret** `CLERK_WEBHOOK_SECRET` (see Step 5).
+
+See `docs/CLERK_ORGANIZATIONS.md` for full details.
+
+---
+
 ## Part II summary
 
 | Step | What you did |
@@ -284,15 +301,47 @@ See `docs/GITHUB_INTEGRATION.md` and `docs/GITHUB_WEBHOOK_PIPELINE.md` for detai
 | 2 | Created production Convex deployment |
 | 3 | Ran `npx convex deploy --prod` |
 | 4 | Created production Clerk app and JWT template `convex` |
-| 5 | Set Convex prod env vars (`CLERK_JWT_ISSUER_DOMAIN`, `NEXT_PUBLIC_APP_URL`, optional GitHub) |
+| 5 | Set Convex prod env vars (`CLERK_JWT_ISSUER_DOMAIN`, `NEXT_PUBLIC_APP_URL`; optional: GitHub/Clerk webhook secrets) |
 | 6 | Created Vercel project and connected Git repo |
 | 7 | Set Vercel env vars for Production (and optionally Preview) |
 | 8 | Deployed (push to main or “Deploy” in Vercel) |
 | 9 | (Optional) Custom domain and updated `NEXT_PUBLIC_APP_URL` in Vercel + Convex |
 | 10 | (Optional) GitHub webhook pointing at production Convex URL |
+| 11 | (Optional) Clerk webhook for org/member sync; set `CLERK_WEBHOOK_SECRET` in Convex prod |
 
 **Useful links:**
 
 - **Local run:** Part I (Steps 1–6).
 - **Full deployment strategy:** `docs/DEPLOYMENT_STRATEGY.md`
 - **Clerk + Convex auth:** `docs/CLERK_CONVEX_AUTH.md`
+
+---
+
+# Troubleshooting
+
+## "No auth provider found matching the given token" (production)
+
+This Convex error means the JWT your **production** frontend sends has an **issuer** (`iss`) that doesn’t match the auth provider configured in your **production** Convex deployment. Convex only accepts tokens whose issuer exactly matches `CLERK_JWT_ISSUER_DOMAIN`.
+
+**Fix:**
+
+1. **Get the production Clerk issuer**
+   - Open [Clerk Dashboard](https://dashboard.clerk.com) → your **production** application (the one whose publishable key is set in Vercel Production).
+   - Go to **JWT Templates** → open the template named exactly **`convex`**.
+   - Copy the **Issuer** URL (e.g. `https://your-prod-app.clerk.accounts.dev`). Use **no trailing slash**.
+
+2. **Set it in Convex production**
+   - Open [Convex Dashboard](https://dashboard.convex.dev) → your project → switch to the **production** deployment.
+   - Go to **Settings** → **Environment Variables**.
+   - Set **`CLERK_JWT_ISSUER_DOMAIN`** to that exact Issuer URL (same as in step 1).
+
+3. **Common mistakes**
+   - Using the **dev** Clerk issuer in Convex production (or the other way around). Dev and production Clerk apps have different issuers; each Convex deployment must use the matching Clerk app’s issuer.
+   - Trailing slash: use `https://xxx.clerk.accounts.dev` not `https://xxx.clerk.accounts.dev/`.
+   - Typo or wrong Clerk app: confirm you’re in the Clerk app that matches the publishable key used by your Vercel Production env.
+
+4. **Redeploy**
+   - Convex uses env vars on the next request; no redeploy needed for Convex.
+   - If you changed Vercel env vars (e.g. wrong Clerk key), redeploy the Vercel production deployment.
+
+After fixing, reload the production app and sign in again; the token’s issuer will then match and Convex will accept it.

@@ -12,7 +12,7 @@
 |---|---------|--------|--------|
 | 1.1 | Sign up | **PASS** | `/` has Sign in → `/sign-in`; sign-up link/route at `/sign-up`. Clerk `<SignUp />` present. |
 | 1.2 | Sign in | **PASS** | `/sign-in` exists; Clerk `<SignIn />`. Dashboard guard redirects unauthenticated to `/sign-in`. |
-| 1.3 | Sign out | **PASS** | `DashboardShell` renders `<UserButton afterSignOutUrl="/" />`; Clerk handles sign out. |
+| 1.3 | Sign out | **PASS** | `DashboardShell` renders `<UserButton signOutFallbackRedirectUrl="/" />`; Clerk handles sign out. |
 
 **Verdict:** Auth pathways are implemented and wired.
 

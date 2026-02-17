@@ -38,7 +38,7 @@ Order matters: Clerk must wrap Convex so the Convex provider can use Clerk's aut
 
 ```
 RootLayout
-  └── ClerkProvider (afterSignOutUrl, etc.)
+  └── ClerkProvider (signOutFallbackRedirectUrl, etc.)
         └── ConvexClientProvider (ConvexProviderWithClerk + useAuth)
               └── {children}  → app content
 ```

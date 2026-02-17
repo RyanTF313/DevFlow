@@ -18,6 +18,12 @@ Auth is **Clerk**; data and business logic live in **Convex**. The frontend is *
 **How do I manage organizations?**  
 Create, edit, and delete organizations **from the app**: use **Create organization** (when you have no orgs) and **Organization profile** (sidebar or Settings) for name/slug, members, and delete. Clerk syncs to Convex via a webhook. See **[docs/CLERK_ORGANIZATIONS.md](docs/CLERK_ORGANIZATIONS.md)** for webhook setup and details.
 
+**How do I add GitHub integrations for the Analytics tab?**  
+Create a GitHub App, set Convex env vars (`GITHUB_APP_SLUG`, `NEXT_PUBLIC_APP_URL`, `GITHUB_WEBHOOK_SECRET`), then in the app use **Integrations** → Connect GitHub and **Projects** → New project (with External ID = `owner/repo`). Configure the GitHub App webhook to point at Convex. See **[docs/GITHUB_ANALYTICS_SETUP.md](docs/GITHUB_ANALYTICS_SETUP.md)** for the full steps.
+
+**Where do I get all the URLs and keys for Convex, Clerk, and GitHub?**  
+In the app, go to **Dashboard** → **Integration setup** (or **Settings** → Integration setup, or open **/dashboard/setup**). That page shows your app URL, Convex HTTP base, Clerk webhook URL, GitHub callback and webhook URLs (with copy buttons), and exactly what to set in each dashboard so you don’t have to switch between the three apps.
+
 ---
 
 **How do I test everything?**  

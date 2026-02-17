@@ -76,7 +76,7 @@ So that **new** organizations and edits in Clerk stay in sync automatically:
 |---------------------------------|---------------|
 | `user.created` / `user.updated`  | Upsert row in `users` (by `clerkUserId`). |
 | `organization.created` / `organization.updated` | Upsert row in `organizations` (by `clerkOrgId`). |
-| `organization.deleted`           | Delete org and its memberships/invitations in Convex. |
+| `organization.deleted`           | Delete org and all org-scoped data in Convex (projects, integrations, audit logs, memberships, etc.). |
 | `organizationMembership.created` / `updated` | Upsert row in `memberships` (org + user resolved by Clerk ids). |
 | `organizationMembership.deleted` | Remove the membership row in Convex. |
 
@@ -99,6 +99,9 @@ Roles from Clerk (e.g. `admin`, `member`, `org:admin`) are mapped to DevFlow’s
 - **“No organization” in the app**  
   - Ensure the signed-in user has a membership in at least one org in Clerk (and that `organizationMembership.created` was delivered successfully).  
   - Check Convex **Data** for rows in `organizations` and `memberships` for your user.
+
+- **Delete organization doesn’t remove the org from the dashboard**  
+  Deleting is done in **Clerk** (Organization profile → General → Delete organization). For the org to disappear from DevFlow, the **Clerk webhook** must be configured and subscribed to **`organization.deleted`**, and Convex must have **`CLERK_WEBHOOK_SECRET`** set for that deployment. If the webhook isn’t set up (or fails), Clerk deletes the org but Convex still has it, so the dashboard keeps showing it. Fix: add the webhook in Clerk (see step 3 above), set `CLERK_WEBHOOK_SECRET` in Convex, and for production use the production Convex URL and production Clerk app.
 
 - **Production**  
   Use a separate Clerk webhook endpoint for production (pointing at your production Convex URL) and set `CLERK_WEBHOOK_SECRET` in the production Convex deployment to that endpoint’s signing secret.

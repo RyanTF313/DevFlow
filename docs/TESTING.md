@@ -30,6 +30,7 @@ Step-by-step paths to test everything described in the root README under **What 
 **URLs**
 
 - Dashboard (org list or redirect): `/dashboard`
+- **Integration setup** (URLs, endpoints, env vars for Convex/Clerk/GitHub): `/dashboard/setup`
 - Create organization: `/dashboard/create-organization`
 - Organization profile (edit/members/delete): `/dashboard/{orgSlug}/organization-profile`
 - Team: `/dashboard/{orgSlug}/team`
